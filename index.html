@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Balai Aksara — TWK Bahasa Indonesia CPNS 2026</title>
+<meta name="claude:search" content="Aplikasi belajar interaktif berbasis cerita untuk TWK Bahasa Indonesia CPNS 2026. Karakter 3D bernama Bu Aksara berbicara dengan suara bahasa Indonesia, disertai catatan Wajib Ingat dan kuis dengan pembahasan opsi A–E. Tampilan editorial modern, mirip aplikasi edtech atau kelas daring.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#1d2433;--mut:#5b6475;--acc:#b4232a;--line:#e3ddd0;--stage:#efe7d6;--warn:#fff4d6;--ok:#16803c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--card:#1d2230;--ink:#eceef3;--mut:#a3abbb;--acc:#ff6b6f;--line:#2e3547;--stage:#232a3b;--warn:#3a3118;--ok:#4ade80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171f;--card:#1d2230;--ink:#eceef3;--mut:#a3abbb;--acc:#ff6b6f;--line:#2e3547;--stage:#232a3b;--warn:#3a3118;--ok:#4ade80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.stage{background:var(--stage);border-radius:12px}
+.mut{color:var(--mut)}.acc{color:var(--acc)}
+.btn{border:1px solid var(--line);border-radius:10px;padding:.4rem .75rem;font-size:.85rem;font-family:system-ui,sans-serif;background:var(--card);color:var(--ink)}
+.btn:hover{border-color:var(--acc)}.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tab{border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem;font:600 .8rem system-ui,sans-serif;background:var(--card);color:var(--ink)}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem;margin-top:.5rem;background:var(--card);color:var(--ink);font-size:.95rem}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.no{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.ex{font:.8rem/1.4 system-ui,sans-serif;color:var(--mut);margin-top:.3rem}
+.line{border-left:3px solid var(--line);padding:.5rem .8rem;cursor:pointer;border-radius:0 10px 10px 0}
+.line.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:6px}.dot.live{background:var(--ok);animation:p 1s infinite}
+@keyframes p{50%{opacity:.3}}
+.chip{width:2rem;height:2rem;border-radius:50%;border:1px solid var(--line);font:600 .75rem system-ui,sans-serif;background:var(--card);color:var(--ink)}
+.chip.dn{background:color-mix(in srgb,var(--ok) 25%,transparent)}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.blank{display:inline-block;border-bottom:3px dashed var(--acc);min-width:5rem}
+.mc{transition:transform .25s,border-color .25s,box-shadow .25s}.mc:hover{transform:translateY(-2px)}
+.mc.act{border-color:var(--acc);box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 18%,transparent)}
+.num{display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--acc);color:#fff;font:700 .8rem system-ui,sans-serif}
+.sn{cursor:pointer;border-radius:6px;padding:1px 2px;transition:background .2s}.sn:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.sn.on{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.sn.pop,.kw.pop{animation:pop .5s}
+@keyframes pop{30%{transform:scale(1.03);background:color-mix(in srgb,var(--acc) 35%,transparent)}}
+.kw{background:none;color:inherit;border-bottom:2px dotted var(--acc);cursor:pointer;font-weight:600}
+.kw.found{background:color-mix(in srgb,#f5b301 40%,transparent);border-bottom-style:solid;border-radius:4px}
+/* ===== Tema fantasi emas-malam ===== */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#121a33;--card:rgba(28,38,72,.86);--ink:#f0e8d2;--mut:#aab2cc;--acc:#e9c46a;--line:rgba(201,169,90,.35);--stage:#18224a;--warn:rgba(233,196,106,.14);--ok:#7bd88f;--el:#e9c46a;color-scheme:dark}
+body{background:radial-gradient(ellipse at 50% 0,#27356e 0,#121a33 55%,#0a0f20 100%) fixed;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.12rem}
+h1,h2,h3,.tab,.btn{font-family:"Cinzel",Georgia,serif;letter-spacing:.03em}
+h1{background:linear-gradient(90deg,#f6e3a1,#e9c46a,#fff3c4,#e9c46a,#f6e3a1);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 5s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.card{border:1px solid rgba(201,169,90,.45);box-shadow:inset 0 0 0 3px rgba(233,196,106,.07),0 10px 30px rgba(0,0,0,.4);backdrop-filter:blur(6px);position:relative}
+.card::before,.card::after{content:"✦";position:absolute;top:-10px;color:var(--acc);font-size:.8rem;line-height:1;padding:0 5px;background:#141c3a;border-radius:99px}
+.card::before{left:16px}.card::after{right:16px}
+.btn.p,.tab.on,.num,.chip.on{color:#2a2208}
+.btn.p,.tab.on,.num{background:linear-gradient(135deg,#f6e3a1,#c9a95a);border-color:#f6e3a1}
+.btn:hover,.tab:hover{box-shadow:0 0 14px color-mix(in srgb,var(--acc) 55%,transparent)}
+.tab{font-size:.78rem}
+.bar i{background:linear-gradient(90deg,#b8862b,#f6e3a1);box-shadow:0 0 10px var(--acc)}
+.stage{position:relative;box-shadow:inset 0 0 40px color-mix(in srgb,var(--el) 35%,transparent),0 0 0 1px rgba(201,169,90,.5)}
+.stage canvas{position:relative;z-index:1}
+.stage::before{content:"";position:absolute;left:50%;bottom:-70px;width:280px;height:280px;margin-left:-140px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--el) 75%,transparent);box-shadow:0 0 28px var(--el),inset 0 0 28px var(--el);animation:spin 20s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#bub{position:relative;font-size:1.2rem;border:1px solid rgba(201,169,90,.55);border-radius:12px;padding:1.5rem .9rem .8rem;background:rgba(8,12,30,.5)}
+#bub::before{content:"✦ Bu Aksara";position:absolute;top:-.75rem;left:.8rem;background:linear-gradient(135deg,#f6e3a1,#c9a95a);color:#2a2208;font:700 .72rem Cinzel,Georgia,serif;padding:.15rem .7rem;border-radius:99px}
+#lines p{font-size:1.22rem}#notes{font-size:1.12rem}
+.opt{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.12rem;font-weight:600;background:rgba(8,12,30,.35)}
+.opt.no{border-color:#ff7a7a;background:rgba(255,122,122,.16)}
+.mc.act{border-color:var(--el);box-shadow:0 0 22px color-mix(in srgb,var(--el) 45%,transparent)}
+.sn.on{background:color-mix(in srgb,var(--el) 25%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--el) 40%,transparent)}
+.cf{color:var(--acc);text-shadow:0 0 8px var(--acc)}
+#sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.st{position:absolute;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.sp{position:absolute;bottom:-20px;color:var(--acc);font-style:normal;opacity:0;animation:rise linear infinite;text-shadow:0 0 8px var(--acc)}
+@keyframes rise{10%{opacity:.8}to{transform:translateY(-110vh) rotate(180deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#sky *,.stage::before,h1{animation:none}}
+/* ===== Rapikan ===== */
+.ui{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600}
+.ui.text-xs{font-size:.85rem}
+.btn{padding:.4rem .3rem;font-size:.72rem;white-space:nowrap;text-align:center}
+.tab{width:100%;border-radius:12px;padding:.45rem .5rem;line-height:1.25;text-align:center;font-size:.75rem}
+#ct{font-size:1.5rem;line-height:1.3;margin-top:1.25rem}
+#sc{font-size:1.1rem}
+#lines,#qz{margin-top:1.1rem}
+#bub{min-height:6.5rem;max-height:11rem;overflow:auto}
+.ex{font:600 1rem/1.35 "Cormorant Garamond",Georgia,serif}
+#trap{border:1px solid rgba(233,196,106,.4);font-size:1.15rem}
+#notes li{line-height:1.5}
+.stage::before{width:240px;height:240px;margin-left:-120px;bottom:-75px;transform:perspective(500px) rotateX(68deg);animation:ring 20s linear infinite}
+@keyframes ring{from{transform:perspective(500px) rotateX(68deg) rotate(0)}to{transform:perspective(500px) rotateX(68deg) rotate(360deg)}}
+/* ===== Layar penuh & teks besar ===== */
+html{font-size:clamp(18px,.9vw + 6px,22px)}
+body{font-size:1.3rem}
+h1{font-size:clamp(1.6rem,2.2vw,2.6rem)}
+.ui.text-xs{font-size:1rem}
+.btn{font-size:.85rem;padding:.5rem .3rem}
+.tab{font-size:.95rem}
+#ct{font-size:2rem}
+#sc{font-size:1.3rem}
+#lines p{font-size:1.45rem;line-height:2.1rem}
+#bub{font-size:1.4rem;max-height:26vh;min-height:7rem}
+#notes{font-size:1.3rem}
+#trap{font-size:1.3rem}
+.opt{font-size:1.3rem}
+.ex{font-size:1.15rem}
+.mc b.ui{font-size:1.05rem}
+.stage::before{width:320px;height:320px;margin-left:-160px;bottom:-110px}
+.cf{position:fixed;top:60vh;font-size:1.4rem;pointer-events:none;animation:up 1.4s ease-out forwards;z-index:50}
+@keyframes up{to{transform:translate(var(--dx),-50vh) rotate(360deg);opacity:0}}
+</style></head>
+<body>
+<header class="ui w-full px-4 lg:px-8 pt-4 flex flex-wrap items-center justify-between gap-3">
+  <div><div class="text-xs tracking-widest mut uppercase">Pusat Layanan Publik &amp; Balai Bahasa Nusantara</div>
+  <h1 class="text-xl sm:text-2xl font-bold">Ruang Aksara · TWK Bahasa Indonesia CPNS 2026</h1></div>
+  <div class="ui text-sm font-semibold">⭐ <span id="xp">0</span> XP · 🔥 <span id="sk">0</span> beruntun</div><div class="w-full sm:w-56"><div class="text-xs mut mb-1">Penguasaan: <b id="pc">0</b>/9 soal benar</div><div class="bar"><i id="pb" style="width:0%"></i></div></div>
+</header>
+<main class="w-full p-4 lg:px-8 grid gap-6 lg:grid-cols-[minmax(380px,32%)_1fr]">
+  <section class="card p-3 self-start lg:sticky lg:top-4">
+    <div class="stage h-72 lg:h-[38vh] lg:min-h-[17rem] overflow-hidden"><canvas id="cv" class="w-full h-full block"></canvas></div>
+    <div class="ui text-xs mut mt-2"><span id="dot" class="dot"></span><span id="st">Bu Aksara siap menjelaskan</span></div>
+    <div id="bub" class="mt-2 text-[17px] leading-relaxed min-h-[8rem]"></div>
+    <div class="ui grid grid-cols-4 gap-2 mt-3">
+      <button class="btn p" id="bPlay">▶ Bicara</button><button class="btn" id="bPause">⏸ Jeda</button>
+      <button class="btn" id="bRe">↻ Ulangi</button><button class="btn" id="bMute">🔊 Suara</button>
+    </div>
+    <div class="ui flex items-center gap-2 mt-2 text-xs mut">
+      <button class="btn" id="bPrev">←</button><button class="btn" id="bNext">→</button>
+      <label class="ml-auto">Kecepatan <select id="rate" class="btn"><option value="0.8">0,8×</option><option value="1" selected>1×</option><option value="1.2">1,2×</option></select></label>
+    </div>
+    <div class="ui flex gap-4 text-xs mt-2 mut"><label><input type="checkbox" id="tg" checked> Tebak dulu</label><label><input type="checkbox" id="au" checked> Lanjut otomatis</label></div>
+    <div id="nov" class="ui text-xs mt-2 hidden" style="color:var(--acc)">Peramban ini tidak menyediakan suara id-ID; teks tetap tampil dan karakter tetap beranimasi.</div>
+  </section>
+  <section class="min-w-0">
+    <div id="nav" class="ui grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+    <h2 id="ct" class="text-2xl font-bold mt-4"></h2>
+    <div id="sc" class="mut italic mt-1"></div>
+    <div class="ui text-xs mut mt-3">Ketuk kalimat untuk didengarkan · ketuk kata bergaris titik untuk menemukan kata kunci (+2 XP)</div><div id="lines" class="mt-2 grid gap-3"></div>
+    <div class="card p-4 mt-4"><div class="ui text-xs font-bold tracking-widest uppercase acc">Wajib Ingat · ketuk poin yang sudah kamu kuasai (+5 XP)</div><ul id="notes" class="mt-2 list-disc pl-5 grid gap-1 text-[15px]"></ul></div>
+    <div id="trap" class="mt-3 p-4 rounded-2xl text-[15px]" style="background:var(--warn)"></div>
+    <h3 class="text-lg font-bold mt-5">Mini-challenge</h3>
+    <div id="qz" class="grid gap-4 mt-2"></div>
+  </section>
+</main>
+<script>
+const D=[
+{t:"Kedudukan & Fungsi Bahasa Indonesia",sc:"Pagi di loket: seorang warga membawa surat dinas untuk dicek.",
+lines:[
+"Selamat datang di Pusat Layanan Publik dan Balai Bahasa Nusantara. Saya Bu Aksara. Tes Wawasan Kebangsaan bagian Bahasa Indonesia mengacu pada kisi-kisi KepmenPANRB Nomor 674 Tahun 2026, yang terbagi dua pilar: kebahasaan, yaitu ejaan, kata baku, dan kalimat efektif; serta berbahasa, yaitu memahami, menggunakan, mengevaluasi, dan merefleksi isi teks.",
+"Pertanyaan pertama: bahasa Indonesia berkedudukan sebagai apa? Sebagai bahasa nasional sejak Sumpah Pemuda, 28 Oktober 1928. Fungsinya: lambang kebanggaan kebangsaan, lambang identitas nasional, alat pemersatu suku bangsa yang beragam, dan alat penghubung antardaerah dan antarbudaya.",
+"Sebagai bahasa negara, sejak UUD 1945 disahkan pada 18 Agustus 1945, fungsinya: bahasa resmi kenegaraan, bahasa pengantar di lembaga pendidikan, alat penghubung tingkat nasional untuk perencanaan, pelaksanaan pembangunan, dan pemerintahan, serta alat pengembangan kebudayaan, ilmu pengetahuan, dan teknologi.",
+"Pembeda cepat: urusan resmi negara seperti surat dinas, pidato resmi, dokumen pemerintah, dan sekolah berarti bahasa negara. Rasa kebangsaan dan pergaulan antarsuku berarti bahasa nasional. Bahasa Indonesia wajib dipakai di dokumen dan pidato resmi, pendidikan nasional, serta ruang publik seperti nama bangunan, jalan, dan merek. Pada 20 November 2023, bahasa Indonesia ditetapkan sebagai salah satu bahasa resmi Konferensi Umum UNESCO.",
+"Sikap bahasa kita: utamakan bahasa Indonesia, lestarikan bahasa daerah, kuasai bahasa asing. Ketiganya saling melengkapi, bukan saling meniadakan."],
+notes:["Bahasa nasional (28 Okt 1928): kebanggaan, identitas, pemersatu suku bangsa, penghubung antardaerah dan antarbudaya","Bahasa negara (18 Agu 1945): resmi kenegaraan, pengantar pendidikan, penghubung nasional untuk pembangunan dan pemerintahan, pengembangan budaya, ilmu, teknologi","Urusan resmi instansi = bahasa negara; rasa kebangsaan dan pergaulan antarsuku = bahasa nasional","UNESCO: 20 November 2023"],
+trap:"<b>Jebakan:</b> mengira “utamakan bahasa Indonesia” berarti melarang bahasa daerah atau bahasa asing. Padahal ketiga sikap saling melengkapi.",
+qs:[
+{q:"Seorang petugas menyusun surat dinas untuk instansi lain dalam bahasa Indonesia baku. Dalam kasus ini, bahasa Indonesia berfungsi sebagai ...",o:["lambang kebanggaan kebangsaan","bahasa resmi kenegaraan","alat pemersatu suku bangsa","alat pergaulan antarsuku","alat penghubung antarbudaya"],a:1,e:["Keliru. Ini fungsi bahasa nasional; kasusnya urusan resmi instansi, bukan rasa kebangsaan.","Tepat. Surat dinas adalah urusan resmi negara, yaitu fungsi bahasa negara.","Keliru. Pemersatu suku bangsa adalah fungsi bahasa nasional.","Keliru. Pergaulan antarsuku termasuk bahasa nasional.","Keliru. Penghubung antardaerah dan antarbudaya adalah fungsi bahasa nasional; konteks kasus ini kenegaraan."]},
+{q:"Panitia berpesan: “Utamakan bahasa Indonesia, lestarikan bahasa daerah, kuasai bahasa asing.” Pemahaman yang tepat adalah ...",o:["Bahasa daerah dan bahasa asing dilarang dipakai di mana pun.","Bahasa daerah hanya boleh dipakai di rumah.","Ketiga sikap itu saling melengkapi dan tidak saling meniadakan.","Bahasa asing lebih penting daripada bahasa Indonesia.","Bahasa daerah harus digantikan bahasa Indonesia."],a:2,e:["Keliru. Pesan itu tidak melarang; ada kata lestarikan dan kuasai.","Keliru. Teks tidak membatasi bahasa daerah hanya di rumah; ini syarat tambahan.","Tepat. Ketiganya berjalan bersama.","Keliru. Pesan menempatkan bahasa Indonesia sebagai yang diutamakan.","Keliru. Bahasa daerah dilestarikan, bukan digantikan."]}]},
+{t:"Ejaan EYD Edisi V & Kata Baku",sc:"Di Ruang Aksara, berkas pendaftaran diperiksa sebelum diunggah.",
+lines:[
+"Acuan ejaan adalah EYD Edisi V Tahun 2022, yang menggantikan PUEBI. Acuan kata baku adalah KBBI. Mulai dari kata depan: di- sebagai imbuhan ditulis serangkai, seperti ditulis, dibaca, diharapkan. Di sebagai kata depan tempat ditulis terpisah, seperti di kantor, di mana, di antara. Uji cepat: kalau bisa diganti ke atau dari, itu kata depan dan terpisah. Keluar, lawan masuk, serangkai; ke luar kota, arah tempat, terpisah. Daripada dan kepada serangkai.",
+"Partikel: lah, kah, tah serangkai, seperti bacalah dan apakah. Pun terpisah, seperti siapa pun, apa pun, saya pun ikut. Pengecualiannya bentuk padu: adapun, ataupun, bagaimanapun, biarpun, kalaupun, meskipun, walaupun, sekalipun yang berarti walaupun, dan maupun. Per yang berarti tiap atau mulai terpisah: per orang, per 1 Januari.",
+"Gabungan kata umumnya terpisah: tanggung jawab, kerja sama, beri tahu. Jika hanya mendapat awalan atau hanya akhiran, tetap terpisah: bertanggung jawab, bekerja sama, garis bawahi. Jika mendapat awalan dan akhiran sekaligus, serangkai: pertanggungjawaban, pemberitahuan, dilipatgandakan. Yang sudah padu serangkai: olahraga, matahari, kacamata, saputangan, beasiswa. Unsur terikat antar, pasca, non, pra, sub, swa, tuna serangkai: antarwarga, pascapanen, nonformal, prasejarah, subbagian, swadaya, tunanetra. Jika diikuti huruf kapital, pakai tanda hubung: non-Indonesia.",
+"Huruf kapital: awal kalimat, nama orang, nama Tuhan, hari, bulan, dan hari raya, seperti Jumat, Agustus, Idulfitri. Sungai Musi berkapital, mandi di sungai tidak. Gubernur Jawa Barat berkapital, seorang gubernur tidak. Bilangan di awal kalimat ditulis huruf: Lima puluh peserta hadir. Koma dipakai setelah anak kalimat yang mendahului induk kalimat: Jika berkas lengkap, pemohon dilayani. Tidak dipakai jika induk kalimat di depan. Koma juga sebelum tetapi, melainkan, sedangkan, dan setelah penghubung antarkalimat seperti Oleh karena itu, Jadi, Selain itu.",
+"Kata baku: apotek, objek, praktik, aktivitas, analisis, kuitansi, risiko, karier, jadwal, antre, izin, silakan, kualitas, sekadar, saksama, imbau, napas, rezeki, teoretis, telanjur, hakikat, ekstrem. Peluluhan: huruf awal k, p, s, t luluh setelah meN dan peN: memengaruhi, memedulikan, mengonsumsi, menerjemahkan. Pengecualian gugus konsonan: memproduksi, memproklamasikan. Dan mengubah berasal dari ubah, bukan merubah."],
+notes:["Uji ke/dari: bisa diganti = di terpisah","Pun terpisah, kecuali padu: adapun, ataupun, bagaimanapun, biarpun, kalaupun, meskipun, walaupun, sekalipun, maupun","Awalan + akhiran sekaligus = serangkai (pemberitahuan)","Baku: praktik, risiko, karier, jadwal, antre, izin, silakan, sekadar, saksama, imbau, napas, rezeki, telanjur, hakikat, ekstrem"],
+trap:"<b>Jebakan:</b> mengira kata yang sering didengar pasti baku (praktek, resiko), atau menulis <i>dimana</i> dan <i>kerjasama</i> serangkai karena kebiasaan media sosial.",
+qs:[
+{q:"Pasangan kata yang seluruhnya baku adalah ...",o:["praktek, resiko","praktik, risiko","apotik, karir","ijin, silahkan","kwitansi, jadual"],a:1,e:["Salah: praktek menjadi praktik, resiko menjadi risiko.","Tepat: praktik dan risiko adalah bentuk baku KBBI.","Salah: apotik menjadi apotek, karir menjadi karier.","Salah: ijin menjadi izin, silahkan menjadi silakan.","Salah: kwitansi menjadi kuitansi, jadual menjadi jadwal."]},
+{q:"Kalimat yang penulisannya benar adalah ...",o:["Dimana kantor itu berada?","Kedua instansi bekerja sama dan bertanggung jawab atas layanan.","Siapapun boleh antre di loket.","Ia merubah jadwal pelayanan.","Pelamar non Indonesia wajib melapor."],a:1,e:["Salah: seharusnya <i>Di mana</i> (kata depan terpisah).","Tepat: bekerja sama dan bertanggung jawab hanya berawalan, jadi tetap terpisah.","Salah: seharusnya <i>siapa pun</i> (pun terpisah).","Salah: seharusnya <i>mengubah</i> dari kata dasar ubah.","Salah: diikuti huruf kapital, seharusnya <i>non-Indonesia</i>."]}]},
+{t:"Kalimat Efektif",sc:"Rapat evaluasi layanan: notulen harus ringkas dan jelas.",
+lines:[
+"Enam ciri kalimat efektif: kesepadanan, artinya subjek dan predikat jelas; keparalelan, artinya bentuk kata setara; kehematan, artinya tanpa kata mubazir; kecermatan, artinya tidak bermakna ganda; kelogisan, artinya masuk akal; dan kepaduan, artinya urutan unsur tertata.",
+"Hindari bentuk mubazir: para hadirin sekalian, sangat sekali, agar supaya, demi untuk, adalah merupakan, dikarenakan karena, membahas tentang, mendiskusikan tentang, dan banyak peserta-peserta. Perbaikannya: hadirin; sangat atau sekali saja; agar atau supaya saja; untuk; adalah atau merupakan; karena; membahas; mendiskusikan; banyak peserta.",
+"Awas awalan yang menghilangkan subjek. Kalimat yang dibuka dengan bagi, dalam, kepada, di, atau berdasarkan sering tidak punya subjek. Salah: Dalam rapat itu membahas anggaran. Perbaikan: Rapat itu membahas anggaran. Keparalelan salah: menerima berkas, pemeriksaan data, dan menerbitkan surat. Perbaikan: menerima berkas, memeriksa data, dan menerbitkan surat."],
+notes:["Enam ciri: sepadan, paralel, hemat, cermat, logis, padu","Mubazir: agar supaya, demi untuk, adalah merupakan, membahas tentang","Pembuka bagi/dalam/kepada/di/berdasarkan sering menghilangkan subjek"],
+trap:"<b>Jebakan:</b> memilih kalimat yang panjang dan terdengar resmi, padahal mubazir.",
+qs:[
+{q:"Kalimat yang efektif adalah ...",o:["Dalam rapat itu membahas tentang anggaran.","Rapat itu membahas anggaran.","Para hadirin sekalian dimohon duduk.","Agar supaya cepat, berkas diperiksa.","Hal ini adalah merupakan tugas kami."],a:1,e:["Salah: dibuka “Dalam” sehingga tanpa subjek, dan “membahas tentang” mubazir.","Tepat: subjek jelas, predikat jelas, hemat.","Salah: “para hadirin sekalian” bermakna jamak ganda.","Salah: “agar supaya” mubazir; cukup salah satu.","Salah: “adalah merupakan” mubazir."]},
+{q:"Kalimat yang paralel adalah ...",o:["Petugas menerima berkas, pemeriksaan data, dan menerbitkan surat.","Petugas menerima berkas, memeriksa data, dan menerbitkan surat.","Petugas penerimaan berkas, memeriksa data, dan menerbitkan surat.","Petugas menerima berkas, memeriksa data, dan penerbitan surat.","Petugas diterimanya berkas, memeriksa data, dan penerbitan surat."],a:1,e:["Salah: “pemeriksaan” berupa kata benda, yang lain kata kerja.","Tepat: ketiganya kata kerja aktif.","Salah: “penerimaan” kata benda dan membuat subjek-predikat tidak sepadan.","Salah: “penerbitan” kata benda di antara kata kerja.","Salah: campuran bentuk pasif, aktif, dan kata benda."]}]},
+{t:"Empat Kemampuan Berbahasa",sc:"Meja layanan: warga membaca pengumuman, dan Anda menilai isinya.",
+lines:[
+"Memahami: temukan ide pokok dari kalimat utama. Paragraf deduktif menaruh kalimat utama di awal, induktif di akhir, campuran di awal dan akhir. Penanda simpulan: jadi, dengan demikian, oleh karena itu. Bedakan informasi tersurat dan tersirat. Simpulan harus utuh dan tidak melebihi teks; waspadai kata semua, selalu, pasti, satu-satunya. Perhatikan juga makna kontekstual.",
+"Menggunakan: terapkan isi teks pada kasus tertentu tanpa menambah syarat yang tidak tertulis. Mengevaluasi: nilai mutu teks. Fakta dapat dibuktikan; opini ditandai menurut saya, sebaiknya, seharusnya, tampaknya, paling. Klaim besar butuh bukti sepadan, alasan harus logis, dan sumber harus andal.",
+"Merefleksi: membaca dari luar teks. Tentukan tujuan penulis: menginformasikan, membujuk dengan kata seperti mari, jangan, sebaiknya, menjelaskan, atau mengkritik. Kenali sudut pandang atau sikap penulis, lalu kaitkan dengan situasi lain yang prinsipnya sama.",
+"Strategi menjawab: baca soal dahulu, tandai kata kunci, cari bukti di teks, coret opsi yang melebihi teks, lalu pilih jawaban yang didukung isi teks, bukan opini pribadi."],
+notes:["Memahami: ide pokok dan simpulan yang tidak melebihi teks","Menggunakan: terapkan tanpa menambah syarat","Mengevaluasi: fakta vs opini, bukti, logika, sumber","Merefleksi: tujuan, sudut pandang, transfer ke situasi lain"],
+trap:"<b>Jebakan:</b> memilih simpulan yang benar secara umum tetapi tidak ada di dalam teks.",
+qs:[
+{q:"Teks: “Layanan kependudukan daring mempercepat pengurusan dokumen di wilayah yang jaringannya stabil. Namun, warga di wilayah tanpa jaringan tetap perlu datang ke kantor.” Simpulan yang paling tepat adalah ...",o:["Semua warga pasti terbantu layanan daring.","Layanan daring membantu, tetapi bergantung pada jaringan sehingga layanan tatap muka masih diperlukan.","Layanan tatap muka sebaiknya dihapus.","Jaringan stabil adalah satu-satunya syarat kemajuan layanan publik.","Kantor layanan tidak lagi diperlukan."],a:1,e:["Melebihi teks: “semua” dan “pasti”, padahal ada wilayah tanpa jaringan.","Tepat: mencakup manfaat dan batasannya sesuai teks.","Opini di luar teks; teks tidak menyarankan penghapusan.","Melebihi teks: “satu-satunya” tidak didukung.","Bertentangan dengan teks: warga tanpa jaringan tetap ke kantor."]},
+{q:"Pernyataan yang merupakan opini adalah ...",o:["Program antar dokumen menjangkau 120 rumah pada Maret.","Petugas membawa dokumen ke rumah warga lansia.","Program ini sebaiknya diperluas ke seluruh kecamatan.","Anggaran program dicatat dalam laporan keuangan.","Warga menerima dokumen dalam tiga hari."],a:2,e:["Fakta: jumlah dan waktu dapat diverifikasi.","Fakta: tindakan yang dapat diamati.","Tepat: penanda “sebaiknya” menunjukkan pendapat.","Fakta: dapat dicek pada laporan.","Fakta: lama waktu dapat dibuktikan."]},
+{q:"Teks: “Mari kita utamakan bahasa Indonesia di ruang publik. Jangan biarkan nama bangunan dan merek meninggalkan bahasa sendiri.” Tujuan penulis adalah ...",o:["menginformasikan data statistik penggunaan bahasa","membujuk pembaca agar mengutamakan bahasa Indonesia","mengkritik tokoh tertentu","menjelaskan proses penamaan bangunan","menghibur pembaca"],a:1,e:["Salah: tidak ada angka atau data.","Tepat: kata ajakan “mari” dan larangan “jangan” menandai tujuan membujuk.","Salah: tidak ada tokoh yang dikritik.","Salah: tidak ada langkah proses.","Salah: nada teks mengajak, bukan menghibur."]}]}
+];
+const $=i=>document.getElementById(i),TOT=9;
+let ci=0,li=0,sp=false,pa=false,mu=false,rate=1,tk=0,voice=null,ans={};
+const syn=window.speechSynthesis;
+const RX=/(?<=[.?!])\s+(?=[A-Z])/;D.forEach(d=>{d.paras=d.lines.slice();d.lines=d.lines.flatMap(l=>l.split(RX))});
+const DT=["28 Oktober 1928","18 Agustus 1945","17 Agustus 1945","20 November 2023","10 November 1945","21 April 1928"];
+const K=[["28 Oktober 1928","18 Agustus 1945","20 November 2023","Sumpah Pemuda","bahasa nasional","bahasa negara","UNESCO","kebanggaan kebangsaan","identitas nasional","bahasa pengantar","bahasa daerah"],["ke atau dari","awalan dan akhiran","kerja sama","non-Indonesia","siapa pun","terpisah","serangkai","tanda hubung","gugus konsonan","kata depan"],["kesepadanan","keparalelan","kehematan","kecermatan","kelogisan","kepaduan","mubazir","subjek","agar supaya","adalah merupakan","membahas tentang"],["deduktif","induktif","campuran","tersurat","tersirat","opini","bukti","tujuan penulis","sudut pandang","membujuk","mengkritik","menurut saya"]];
+const EX=[["bahasa persatuan","bahasa ibu"],["huruf miring","tanda petik"],["kebakuan","kesantunan","keindahan"],["hipotesis","narasi"]];
+let xp=0,sk=0,fin={},seen={};
+const autoOn=()=>$('au').checked;
+function gain(n,ok){if(ok){sk++;xp+=n+(n?Math.min(sk,5)*2:0);burst()}else sk=0;$('xp').textContent=xp;$('sk').textContent=sk}
+function chk(e){if(e.dataset.d)return;e.dataset.d=1;e.style.opacity=.65;e.innerHTML="✓ "+e.innerHTML;xp+=5;$('xp').textContent=xp}
+function burst(){for(let i=0;i<10;i++){const e=document.createElement("span");e.className="cf";e.textContent=["✦","✧","⭐","✨"][i%4];e.style.left=(30+Math.random()*40)+"vw";e.style.setProperty("--dx",(Math.random()*200-100)+"px");e.style.animationDelay=Math.random()*.2+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),1700)}}
+function pick(){if(!syn)return;const v=syn.getVoices();voice=v.find(x=>/^id[-_]ID/i.test(x.lang))||v.find(x=>/^id/i.test(x.lang))||null;$('nov').classList.toggle('hidden',!!voice||!v.length)}
+if(syn){syn.onvoiceschanged=pick;pick()}
+function clean(s){return s.replace(/EYD/g,"E Y D").replace(/KBBI/g,"K B B I").replace(/PUEBI/g,"Puebi").replace(/UUD/g,"U U D").replace(/TWK/g,"T W K").replace(/→/g," menjadi ").replace(/[\/]/g," atau ").replace(/[`*_#“”]/g,"").replace(/\s+/g," ")}
+function ui(){const on=sp&&!pa;$('dot').className="dot"+(on?" live":"");$('st').textContent=pa?"Dijeda":on?"Bu Aksara sedang berbicara…":"Bu Aksara siap menjelaskan";$('bPause').textContent=pa?"▶ Lanjut":"⏸ Jeda";$('bMute').textContent=mu?"🔇 Senyap":"🔊 Suara"}
+function bub(t){$('bub').textContent=t}
+function say(txt,cont){tk++;const my=tk;if(syn)syn.cancel();pa=false;
+ const end=()=>{if(my!==tk)return;sp=false;ui();if(cont&&li<D[ci].lines.length-1){if(autoOn()){li++;showLine(true)}}else if(cont&&!fin[ci]){fin[ci]=1;$('st').textContent="Bab selesai! Kerjakan mini-challenge di bawah.";gain(30,true)}};
+ if(!syn||!window.SpeechSynthesisUtterance){sp=true;ui();setTimeout(end,Math.max(1500,txt.length*55/rate));return}
+ const u=new SpeechSynthesisUtterance(clean(txt));u.lang="id-ID";if(voice)u.voice=voice;u.rate=rate;u.volume=mu?0:1;
+ u.onstart=()=>{sp=true;ui()};u.onend=end;u.onerror=()=>{if(my===tk){sp=false;ui()}};syn.speak(u)}
+let ti,CZ=null;
+function snClick(i,el){seen[ci+"-"+i]=1;li=i;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");showLine(true)}
+function kwClick(ev,el){ev.stopPropagation();el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");if(!el.dataset.f){el.dataset.f=1;el.classList.add("found");xp+=2;$('xp').textContent=xp;burst()}}
+function type(s){clearInterval(ti);const w=s.split(" ");let n=0;bub("");ti=setInterval(()=>{n++;bub(w.slice(0,n).join(" "));if(n>=w.length)clearInterval(ti)},Math.max(60,280/rate))}
+function mkCloze(s){const k=K[ci].slice().sort((a,b)=>b.length-a.length).find(x=>s.includes(x));if(!k)return null;
+ const pool=(/\d/.test(k)?DT:K[ci].filter(x=>!/\d/.test(x)).concat(EX[ci])).filter(x=>x!==k&&!s.includes(x));
+ const opts=[k,...pool.sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+ return{k,opts,blank:s.split(k).join("＿＿＿＿")}}
+function ask(c,s){clearInterval(ti);CZ={k:c.k,s,l:li,c:ci};
+ $('bub').innerHTML=`<div class="ui text-xs acc font-bold tracking-widest">TEBAK DULU</div><div class="mt-1">${c.blank.replace(/＿＿＿＿/g,'<span class="blank">&nbsp;</span>')}</div>`+c.opts.map(o=>`<button class="opt ui" data-v="${o}" onclick="cl(this)">${o}</button>`).join("")+`<button class="ui text-xs mut mt-2 underline" onclick="cl(null)">Lewati ›</button>`;
+ say("Coba tebak. "+c.blank.replace(/＿＿＿＿/g," titik-titik "),false)}
+function cl(b){if(!CZ)return;const z=CZ;CZ=null;const ok=!!b&&b.dataset.v===z.k;
+ document.querySelectorAll("#bub .opt").forEach(x=>{x.disabled=true;if(x.dataset.v===z.k)x.classList.add("ok");else if(x===b)x.classList.add("no")});
+ if(b){gain(ok?10:0,ok);R.k=ok?1:2;R.t=0;$('bub').insertAdjacentHTML("beforeend",`<div class="ui text-sm mt-2">${ok?"✓ Tepat! +10 XP":"✗ Jawabannya: <b>"+z.k+"</b>"}</div>`)}
+ setTimeout(()=>{if(li===z.l&&ci===z.c){type(z.s);say(z.s,true)}},b?(ok?800:1500):50)}
+function showLine(speak){const L=D[ci].lines,s=L[li],key=ci+"-"+li;
+ let act=null;document.querySelectorAll(".sn").forEach(e=>{const on=+e.dataset.i===li;e.classList.toggle("on",on);if(on)act=e});
+ document.querySelectorAll(".mc").forEach(m=>m.classList.toggle("act",!!act&&m.contains(act)));
+ if(speak&&act)act.scrollIntoView({block:"center",behavior:"smooth"});
+ CZ=null;const c=speak&&$('tg').checked&&!seen[key]?mkCloze(s):null;
+ if(c){seen[key]=1;ask(c,s);return}
+ if(speak){type(s);say(s,true)}else{clearInterval(ti);bub(s)}}
+function render(){const c=D[ci];
+ $('nav').innerHTML=D.map((d,i)=>{const n=c===d?0:0;const k=d.qs.filter((_,j)=>ans[i+"-"+j]===true).length;return `<button class="tab ${i===ci?"on":""}" onclick="setCh(${i})"><small class="block opacity-70" style="font-size:.62rem">BAB ${i+1}</small>${["Kedudukan &amp; Fungsi","Ejaan &amp; Kata Baku","Kalimat Efektif","Empat Kemampuan"][i]} <span class="opacity-80">(<span id="tc${i}">${k}/${d.qs.length}</span>)</span></button>`}).join("");
+ $('ct').textContent="Bab "+(ci+1)+" — "+c.t;$('sc').textContent=c.sc;
+ const E=["#5fe0c1","#e9c46a","#b78cff","#7bd66b"][ci];document.documentElement.style.setProperty("--el",E);elp.color.set(E);
+ const re=new RegExp(K[ci].slice().sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");let g=0;
+ $('lines').innerHTML=c.paras.map((p,pi)=>{const ss=p.split(RX),t=ss[0].split(/[:,;.?]/)[0];return `<article class="mc card p-4"><div class="flex items-center gap-2"><span class="num">${pi+1}</span><b class="ui text-sm">${t.length>46?t.slice(0,46)+"…":t}</b></div><p class="mt-3 text-[16px] leading-8">`+ss.map(s=>`<span class="sn" onclick="snClick(${g},this)" data-i="${g++}">${s.replace(re,m=>`<mark class="kw" onclick="kwClick(event,this)">${m}</mark>`)} </span>`).join("")+`</p></article>`}).join("");
+ $('notes').innerHTML=c.notes.map(n=>`<li class="cursor-pointer" onclick="chk(this)">${n}</li>`).join("");$('trap').innerHTML=c.trap;
+ $('qz').innerHTML=c.qs.map((q,qi)=>`<div class="card p-4" id="q${qi}"><div class="ui text-xs mut">Soal ${qi+1}</div><p class="mt-1">${q.q}</p>`+q.o.map((o,oi)=>`<button class="opt" data-q="${qi}" data-o="${oi}" onclick="pickA(${qi},${oi})"><b>${"ABCDE"[oi]}.</b> ${o}</button><div class="ex hidden" id="e${qi}-${oi}"></div>`).join("")+`</div>`).join("");
+ Object.keys(ans).filter(k=>k.startsWith(ci+"-")).forEach(k=>reveal(+k.split("-")[1],null));
+ const ok=Object.values(ans).filter(v=>v===true).length;$('pc').textContent=ok;$('pb').style.width=ok/TOT*100+"%"}
+function reveal(qi,sel){const q=D[ci].qs[qi];document.querySelectorAll(`[data-q="${qi}"]`).forEach(b=>{const o=+b.dataset.o;b.disabled=true;if(o===q.a)b.classList.add("ok");else if(o===sel)b.classList.add("no");const e=$(`e${qi}-${o}`);e.classList.remove("hidden");e.innerHTML=(o===q.a?"✓ ":"✗ ")+q.e[o]})}
+function pickA(qi,oi){const k=ci+"-"+qi;if(k in ans)return;const q=D[ci].qs[qi],ok=oi===q.a;ans[k]=ok;reveal(qi,oi);
+ const n=Object.values(ans).filter(v=>v===true).length;$('pc').textContent=n;$('pb').style.width=n/TOT*100+"%";
+ R.k=ok?1:2;R.t=0;gain(ok?20:0,ok);const msg=(ok?"Tepat! ":"Belum tepat. Jawaban yang benar adalah "+"ABCDE"[q.a]+". ")+q.e[q.a].replace(/^(Tepat|Keliru|Salah)[:.]?\s*/,"");bub(msg);say(msg,false);
+ $('tc'+ci).textContent=D[ci].qs.filter((_,j)=>ans[ci+"-"+j]===true).length+"/"+D[ci].qs.length}
+function setCh(i){tk++;if(syn)syn.cancel();sp=false;pa=false;ci=i;li=0;render();showLine(false);ui()}
+$('bPlay').onclick=()=>showLine(true);
+$('bRe').onclick=()=>{li=0;showLine(true)};
+$('bPause').onclick=()=>{if(!syn)return;if(pa){syn.resume();pa=false}else if(sp){syn.pause();pa=true}ui()};
+$('bMute').onclick=()=>{mu=!mu;ui()};
+$('bPrev').onclick=()=>{if(li>0){li--;showLine(true)}};
+$('bNext').onclick=()=>{if(li<D[ci].lines.length-1){li++;showLine(true)}};
+$('rate').onchange=e=>{rate=+e.target.value};
+/* ===== 3D: karakter prosedural Bu Aksara ===== */
+const R={k:0,t:0};
+const cv=$('cv'),rd=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,50);
+cam.position.set(0,1.6,7);cam.lookAt(0,1.45,0);
+sc.add(new THREE.HemisphereLight(0xffffff,0x8a7a66,.95));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(3,5,5);sc.add(dl);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
+const elp=new THREE.PointLight(0x5fe0c1,1.3,12);elp.position.set(-2,2.2,3);sc.add(elp);
+const ch=new THREE.Group();sc.add(ch);
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.6,.78,1.6,28),M(0x2b3a67));body.position.y=.8;ch.add(body);
+const col=new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.25,16),M(0xe8b98f));col.position.y=1.7;ch.add(col);
+const head=new THREE.Group();head.position.y=2.2;ch.add(head);
+head.add(new THREE.Mesh(new THREE.SphereGeometry(.52,32,32),M(0xe8b98f)));
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.56,32,16,0,Math.PI*2,0,Math.PI*.56),M(0x2a1a14));hair.rotation.x=-.35;hair.position.y=.04;head.add(hair);
+const bun=new THREE.Mesh(new THREE.SphereGeometry(.2,16,16),M(0x2a1a14));bun.position.set(0,.55,-.3);head.add(bun);
+[-.19,.19].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.065,16,16),M(0x15151c));e.position.set(x,.08,.46);head.add(e);const b=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,.03),M(0x2a1a14));b.position.set(x,.2,.49);head.add(b)});
+const mouth=new THREE.Mesh(new THREE.BoxGeometry(.24,.05,.05),M(0x7a1620));mouth.position.set(0,-.2,.5);head.add(mouth);
+function arm(x){const g=new THREE.Group();g.position.set(x,1.55,0);const m=new THREE.Mesh(new THREE.CylinderGeometry(.12,.1,.95,14),M(0x2b3a67));m.position.y=-.48;g.add(m);const h=new THREE.Mesh(new THREE.SphereGeometry(.13,16,16),M(0xe8b98f));h.position.y=-1;g.add(h);ch.add(g);return g}
+const aA=arm(.78),aB=arm(-.78);
+const badge=new THREE.Mesh(new THREE.BoxGeometry(.22,.14,.03),M(0xe9c46a));badge.position.set(.3,1.35,.68);ch.add(badge);
+function fit(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;rd.setSize(w,h,false);rd.setPixelRatio(Math.min(devicePixelRatio,2));cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(fit).observe(cv);fit();
+let last=0;
+function loop(t){requestAnimationFrame(loop);t/=1000;const dt=Math.min(t-last,.05);last=t;
+ const talk=sp&&!pa,br=Math.sin(t*1.8);
+ body.scale.y=1+br*.015;head.position.y=2.2+br*.012;
+ const mo=talk?.5+Math.abs(Math.sin(t*13))*(.6+Math.random()*1.6):.25;mouth.scale.y+=(mo-mouth.scale.y)*.4;
+ aA.rotation.z+=((talk?1.05+Math.sin(t*4)*.3:.08+Math.sin(t*1.8)*.03)-aA.rotation.z)*.12;
+ aB.rotation.z+=((talk?-(.35+Math.sin(t*3+1)*.12):-.08)-aB.rotation.z)*.12;
+ let rx=talk?Math.sin(t*3)*.05:0,ry=talk?Math.sin(t*1.7)*.12:Math.sin(t*.6)*.05;
+ if(R.k){R.t+=dt;const f=Math.max(0,1-R.t/1.6);if(R.k===1){rx=Math.sin(R.t*10)*.22*f;aA.rotation.z=1.5*f}else{ry=Math.sin(R.t*11)*.4*f}if(R.t>1.6)R.k=0}
+ head.rotation.x+=(rx-head.rotation.x)*.3;head.rotation.y+=(ry-head.rotation.y)*.3;
+ ch.rotation.y=Math.sin(t*.5)*.08;rd.render(sc,cam)}
+requestAnimationFrame(loop);
+render();showLine(false);ui();
+(function(){const s=document.createElement("div");s.id="sky";let h="";for(let i=0;i<70;i++){const z=Math.random()*2+1;h+=`<i class="st" style="left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;animation-delay:${Math.random()*4}s"></i>`}for(let i=0;i<16;i++)h+=`<i class="sp" style="left:${Math.random()*100}%;animation-duration:${8+Math.random()*10}s;animation-delay:${Math.random()*10}s">✦</i>`;s.innerHTML=h;document.body.prepend(s)})();
+</script>
+</body></html>
